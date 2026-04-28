@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản Lý Tàu Vũ Trụ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; }
+        .table th { background-color: #0d6efd; color: white; }
+        .empty-message { text-align: center; padding: 50px; color: #6c757d; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1 class="mt-4 mb-4 text-center">🚀 QUẢN LÝ TÀU VŨ TRỤ</h1>
+
+    <!-- Thanh tìm kiếm và nút Thêm mới -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form th:action="@{/spacecraft}" method="get" class="d-flex">
+                <input type="text"
+                       th:value="${keyword}"
+                       name="keyword"
+                       class="form-control me-2"
+                       placeholder="Tìm theo tên tàu hoặc hãng sản xuất...">
+                <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            </form>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/spacecraft/add" class="btn btn-success">+ Thêm tàu vũ trụ mới</a>
+        </div>
+    </div>
+
+    <!-- Thông báo khi danh sách rỗng -->
+    <div th:if="${spacecraftPage.totalElements == 0}" class="empty-message">
+        <h4>Hiện chưa có tàu vũ trụ nào trong hệ thống.</h4>
+    </div>
+
+    <!-- Bảng danh sách -->
+    <div th:if="${spacecraftPage.totalElements > 0}">
+        <table class="table table-bordered table-hover align-middle">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên Tàu Vũ Trụ</th>
+                <th>Hãng Sản Xuất</th>
+                <th>Ngày Phóng</th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="sc : ${spacecraftList}">
+                <td th:text="${sc.id}"></td>
+                <td th:text="${sc.name}"></td>
+                <td th:text="${sc.manufacturer}"></td>
+                <!-- ĐÃ SỬA: Hiển thị LocalDate đúng cách -->
+                <td th:text="${sc.date != null ? sc.date.format(T(java.time.format.DateTimeFormatter).ofPattern('dd/MM/yyyy')) : ''}"></td>
+                <td>
+                    <a th:href="@{/spacecraft/edit/{id}(id=${sc.id})}"
+                       class="btn btn-warning btn-sm">Sửa</a>
+
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            th:onclick="confirmDelete([[${sc.id}]])">
+                        Xóa
+                    </button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Phân trang -->
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                <!-- Previous -->
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/spacecraft(page=${currentPage-1}, size=5, keyword=${keyword})}">
+                        Previous
+                    </a>
+                </li>
+
+                <!-- Số trang -->
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(0, totalPages-1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/spacecraft(page=${i}, size=5, keyword=${keyword})}"
+                       th:text="${i+1}"></a>
+                </li>
+
+                <!-- Next -->
+                <li class="page-item" th:classappend="${currentPage >= totalPages-1} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/spacecraft(page=${currentPage+1}, size=5, keyword=${keyword})}">
+                        Next
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(id) {
+        if (confirm("Bạn có chắc chắn muốn xóa tàu vũ trụ có ID = " + id + " không?")) {
+            window.location.href = "/spacecraft/delete/" + id;
+        }
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
